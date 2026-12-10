@@ -8,10 +8,10 @@
     };
     var HTML_LANG = { en: 'en', pt: 'pt-BR', es: 'es' };
     var strings = {};
-    var lang = 'en';
+    var lang = 'pt';
 
-    try { lang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
-    if (LANGS.indexOf(lang) === -1) lang = 'en';
+    try { lang = localStorage.getItem(LANG_KEY) || 'pt'; } catch (e) {}
+    if (LANGS.indexOf(lang) === -1) lang = 'pt';
 
     function apply() {
         document.documentElement.lang = HTML_LANG[lang] || lang;
