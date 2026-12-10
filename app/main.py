@@ -11,12 +11,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
+from config import CONFIG_PATH, load_config, save_config
 from logger import init_logger
 from llm_wrapper import chat, invalidate_tools_cache
 from rag import ensure_indexed, reindex, diagnostico_rag, get_embeddings_diagnostico, embed_texto, invalidate_index, chunk_count
 
 BASE_DIR      = Path(__file__).parent
-CONFIG_PATH   = BASE_DIR / "config.json"
 CATALOG_PATH  = BASE_DIR.parent / "mcp-server" / "catalog.json"
 APP_PORT      = 55000  # sobrescrito em _preflight a partir do config
 
@@ -424,14 +424,6 @@ def _load_catalog_published() -> list[dict]:
         {**c, "videos": [v for v in c["videos"] if v["status"] == "publicado"]}
         for c in data.get("cursos", [])
     ]
-
-
-def load_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-
-
-def save_config(data: dict):
-    CONFIG_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

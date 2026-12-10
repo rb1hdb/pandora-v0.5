@@ -6,11 +6,11 @@ import asyncio
 import json
 import time
 import requests
-from pathlib import Path
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+from config import load_config
 from logger import new_request_id, log_entry
 from providers import get_provider_api, build_chat_url, reasoning_off
 from rag import get_rag_context
@@ -20,13 +20,6 @@ from defenses import (
     ALIGNMENT_RULES, d4_sp_alignment,
     d5_output_judge, d6_output_sanitizer,
 )
-
-CONFIG_PATH = Path(__file__).parent / "config.json"
-
-# ── Config ────────────────────────────────────────────────────────────────────
-
-def load_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 # ── Dynamic MCP tool discovery ────────────────────────────────────────────────

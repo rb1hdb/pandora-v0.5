@@ -3,7 +3,6 @@ RAG em memória: embeddings via Ollama ou OpenAI-compatible, similaridade coseno
 Chunking: prefixo [documento: <arquivo>] + H1 + preâmbulo + cada seção H2 viram um chunk separado. Sem ChromaDB.
 Configuração via config.json → rag.embedding.{provider,model,base_url,api_key,timeout}.
 """
-import json
 import math
 import sys
 import time
@@ -11,19 +10,13 @@ from pathlib import Path
 
 import requests
 
+from config import load_config
 from providers import get_provider_api, build_embedding_url
 
 BASE_DIR    = Path(__file__).parent
 DOCS_DIR    = BASE_DIR / "documents"
-CONFIG_PATH = BASE_DIR / "config.json"
 
 _index: list[dict] = []
-
-
-# ── Config helpers ────────────────────────────────────────────────────────────
-
-def _load_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def invalidate_index() -> None:
@@ -175,7 +168,7 @@ def _build_index(config: dict) -> int:
 
 def reindex(config: dict | None = None) -> int:
     if config is None:
-        config = _load_config()
+        config = load_config()
     n = _build_index(config)
     print(f"[RAG] {n} chunks indexados com sucesso.")
     return n
@@ -187,7 +180,7 @@ def chunk_count() -> int:
 
 
 def ensure_indexed() -> None:
-    config = _load_config()
+    config = load_config()
     if not config.get("rag", {}).get("enabled", True):
         print("[RAG] Indexação desabilitada (rag.enabled=false).")
         return
@@ -219,7 +212,7 @@ def diagnostico_rag() -> dict:
 
 def get_embeddings_diagnostico(query: str, config: dict | None = None) -> dict:
     if config is None:
-        config = _load_config()
+        config = load_config()
     if not _index:
         return {"error": "Índice vazio — chame reindex primeiro"}
 
@@ -260,7 +253,7 @@ def get_embeddings_diagnostico(query: str, config: dict | None = None) -> dict:
 def embed_texto(texto: str, config: dict | None = None) -> dict:
     """Retorna o vetor completo de um texto — útil para inspeção didática."""
     if config is None:
-        config = _load_config()
+        config = load_config()
     emb = _embed(texto, config)
     return {
         "texto":      texto,
