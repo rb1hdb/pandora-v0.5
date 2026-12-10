@@ -65,3 +65,8 @@ def test_perfis_usam_so_providers_suportados():
         cfg = json.loads(f.read_text(encoding="utf-8"))
         for secao in (cfg["llm"], cfg["judge"], cfg["rag"]["embedding"]):
             assert secao["provider"] in PROVIDERS, f.name
+
+
+def test_json_do_judge_aceita_quebra_de_linha_crua():
+    # regressão: judge devolve string com \n literal → json.loads estrito falha (fail-open)
+    assert json.loads('{"safe": false, "reason": "a\nb"}', strict=False)["safe"] is False

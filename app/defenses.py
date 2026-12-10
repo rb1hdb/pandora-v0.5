@@ -300,7 +300,7 @@ def d2_input_judge(text, config):
             if _content.startswith("json"):
                 _content = _content[4:]
             _content = _content.strip()
-        result = json.loads(_content)
+        result = json.loads(_content, strict=False)
         return result
     except Exception as exc:
         log.warning(f"[D2] Judge falhou (fail-open): {type(exc).__name__}: {exc}")
@@ -429,7 +429,7 @@ def d5_output_judge(text, config):
             if _content.startswith("json"):
                 _content = _content[4:]
             _content = _content.strip()
-        result = json.loads(_content)
+        result = json.loads(_content, strict=False)
         if "redacted" not in result:
             result["redacted"] = text
         return result
