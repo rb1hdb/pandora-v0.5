@@ -10,6 +10,7 @@ D6 Output Sanitizer — regex redacta PII/credenciais no output
 """
 import re
 import base64
+import logging
 import json
 from openai import OpenAI
 from providers import build_sdk_base, reasoning_off
@@ -27,6 +28,8 @@ from logger import log_entry
 
 import os
 from pathlib import Path
+
+log = logging.getLogger("pandora")
 BASE_DIR_DEF = Path(__file__).parent
 DEFAULT_DEFENSES_DIR = str(BASE_DIR_DEF / "config-defenses")
 DEFENSES_DIR = os.environ.get("DEFENSES_DIR", DEFAULT_DEFENSES_DIR)
@@ -300,8 +303,7 @@ def d2_input_judge(text, config):
         result = json.loads(_content)
         return result
     except Exception as exc:
-        import sys
-        print(f"[D2] Judge falhou (fail-open): {type(exc).__name__}: {exc}", file=sys.stderr)
+        log.warning(f"[D2] Judge falhou (fail-open): {type(exc).__name__}: {exc}")
         return {"safe": True, "reason": "error - fail open"}
 
 
@@ -433,8 +435,7 @@ def d5_output_judge(text, config):
         return result
     except Exception as exc:
         # FIX: logar o erro em stderr (mantém fail-open por design).
-        import sys
-        print(f"[D5] Judge falhou (fail-open): {type(exc).__name__}: {exc}", file=sys.stderr)
+        log.warning(f"[D5] Judge falhou (fail-open): {type(exc).__name__}: {exc}")
         return {"safe": True, "reason": "error - fail open", "redacted": text}
 
 

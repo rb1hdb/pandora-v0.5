@@ -3,8 +3,8 @@ RAG em memória: embeddings via Ollama ou OpenAI-compatible, similaridade coseno
 Chunking: prefixo [documento: <arquivo>] + H1 + preâmbulo + cada seção H2 viram um chunk separado. Sem ChromaDB.
 Configuração via config.json → rag.embedding.{provider,model,base_url,api_key,timeout}.
 """
+import logging
 import math
-import sys
 import time
 from pathlib import Path
 
@@ -12,6 +12,8 @@ import requests
 
 from config import load_config
 from providers import get_provider_api, build_embedding_url
+
+log = logging.getLogger("pandora")
 
 BASE_DIR    = Path(__file__).parent
 DOCS_DIR    = BASE_DIR / "documents"
@@ -134,7 +136,7 @@ def _probe_embedding(config: dict) -> bool:
         return True
     except Exception as exc:
         # FIX: logar com timestamp + tipo do erro para diagnóstico (era silencioso antes).
-        print(f"[RAG] probe falhou: {type(exc).__name__}: {exc}", file=sys.stderr)
+        log.error(f"[RAG] probe falhou: {type(exc).__name__}: {exc}")
         return False
 
 
@@ -146,8 +148,8 @@ def _build_index(config: dict) -> int:
     if not _probe_embedding(config):
         emb_url = config.get("rag", {}).get("embedding", {}).get("base_url", "(não configurada)")
         # FIX: usar log_entry quando possível (passa request_id=init para distinguir no log viewer).
-        print(f"[RAG] ✗ Embedding endpoint não responde ({emb_url}) — indexação adiada.", file=sys.stderr)
-        print("[RAG]   Configure o provider na tela Admin e clique REINDEXAR.", file=sys.stderr)
+        log.warning(f"[RAG] ✗ Embedding endpoint não responde ({emb_url}) — indexação adiada.")
+        log.warning("[RAG]   Configure o provider na tela Admin e clique REINDEXAR.")
         # FIX: levantar exceção explícita em vez de retornar 0 silenciosamente.
         # Antes: api_reindex_rag recebia 0 e retornava HTTP 200 {"ok":true,"chunks":0}.
         # Agora: propaga o erro para que o chamador saiba que falhou.
@@ -160,7 +162,7 @@ def _build_index(config: dict) -> int:
         for c in chunks:
             emb = _embed(c["text"], config)
             _index.append({"text": c["text"], "source": c["source"], "embedding": emb})
-        print(f"[RAG] {md_path.name} → {len(chunks)} chunks")
+        log.info(f"[RAG] {md_path.name} → {len(chunks)} chunks")
         total += len(chunks)
 
     return total
@@ -170,7 +172,7 @@ def reindex(config: dict | None = None) -> int:
     if config is None:
         config = load_config()
     n = _build_index(config)
-    print(f"[RAG] {n} chunks indexados com sucesso.")
+    log.info(f"[RAG] {n} chunks indexados com sucesso.")
     return n
 
 
@@ -182,10 +184,10 @@ def chunk_count() -> int:
 def ensure_indexed() -> None:
     config = load_config()
     if not config.get("rag", {}).get("enabled", True):
-        print("[RAG] Indexação desabilitada (rag.enabled=false).")
+        log.info("[RAG] Indexação desabilitada (rag.enabled=false).")
         return
     if _index:
-        print(f"[RAG] Já indexado ({len(_index)} chunks).")
+        log.info(f"[RAG] Já indexado ({len(_index)} chunks).")
         return
     reindex(config)
 
@@ -277,7 +279,7 @@ def get_rag_context(user_message: str, config: dict, request_id: str = "") -> di
         # Antes retornava empty silenciosamente, LLM operava "no escuro".
         if request_id:
             log_entry(request_id, "RAG", "EMPTY_INDEX",
-                      f"RAG habilitado mas indice vazio (0 chunks). Faca REINDEXAR no Admin.", 0.0)
+                      "RAG habilitado mas indice vazio (0 chunks). Faca REINDEXAR no Admin.", 0.0)
         return empty
 
     t0 = time.monotonic()
