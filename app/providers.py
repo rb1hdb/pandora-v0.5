@@ -2,28 +2,35 @@
 
 import re
 
-_OPENAI_COMPAT = {
-    "embed_input_field": "input",
-    "embed_nested":      True,
-    "response_style":    "openai",
+# Família de API de cada provider — única fonte da diferença de protocolo:
+#   ollama → embeddings em /api/embeddings, campo "prompt", resposta plana
+#   openai → embeddings em /v1/embeddings, campo "input", resposta aninhada em "data"
+PROVIDERS: dict[str, str] = {
+    "ollama-remote": "ollama",
+    "openai":        "openai",
+    "gemini":        "openai",
 }
 
-_OLLAMA = {
-    "embed_input_field": "prompt",
-    "embed_nested":      False,
-    "response_style":    "openai",
+_FAMILY_API: dict[str, dict] = {
+    "ollama": {"embed_input_field": "prompt", "embed_nested": False},
+    "openai": {"embed_input_field": "input",  "embed_nested": True},
 }
 
-PROVIDERS: dict[str, dict] = {
-    "ollama-remote":      _OLLAMA,
-    "openai":             _OPENAI_COMPAT,
-    "gemini":             _OPENAI_COMPAT,
-}
+
+def provider_family(provider: str) -> str:
+    """Família de API ('ollama' ou 'openai'). Desconhecido: 'ollama*' → ollama; senão openai."""
+    if provider in PROVIDERS:
+        return PROVIDERS[provider]
+    return "ollama" if provider.startswith("ollama") else "openai"
+
+
+def is_ollama(provider: str) -> bool:
+    return provider_family(provider) == "ollama"
 
 
 def get_provider_api(provider: str) -> dict:
-    """Retorna config de API do provider. Default: OpenAI-compatible."""
-    return PROVIDERS.get(provider, _OPENAI_COMPAT)
+    """Formato de embedding do provider (campo de entrada e se a resposta é aninhada)."""
+    return _FAMILY_API[provider_family(provider)]
 
 
 # ── URL helpers ──────────────────────────────────────────────────────────────
@@ -73,7 +80,7 @@ def build_embedding_url(base_url: str, model: str = "", provider: str = "") -> s
     base = _normalize_base(base_url)
     if _is_gemini_native(base):
         return f"{base}/v1beta/models/{model}:embedContent"
-    if provider.startswith("ollama"):
+    if is_ollama(provider):
         return f"{base}/api/embeddings"
     return f"{base}/v1/embeddings"
 
@@ -88,6 +95,6 @@ def build_sdk_base(base_url: str) -> str:
 
 def reasoning_off(cfg: dict) -> dict:
     """Desliga o raciocínio (Qwen3) só no Ollama. OpenAI/Gemini recusam o parâmetro (HTTP 400)."""
-    if str(cfg.get("provider", "")).startswith("ollama"):
+    if is_ollama(str(cfg.get("provider", ""))):
         return {"reasoning_effort": "none"}
     return {}

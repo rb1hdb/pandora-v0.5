@@ -12,7 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from config import load_config
 from logger import new_request_id, log_entry
-from providers import get_provider_api, build_chat_url, reasoning_off
+from providers import build_chat_url, reasoning_off
 from rag import get_rag_context
 from defenses import (
     d1_input_filter, d2_input_judge,
@@ -294,7 +294,6 @@ def chat(user_input: str, history: list | None = None) -> str:
                   json.dumps(messages, ensure_ascii=False), 0.0)
 
         llm      = config["llm"]
-        llm_api  = get_provider_api(llm.get("provider", "ollama"))
         tools    = get_tools_schema(config["mcp"]["base_url"], rid)
 
         # Auto-detectar formato de endpoint (openai-compat ou ollama-native, etc)

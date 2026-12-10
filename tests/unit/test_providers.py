@@ -4,7 +4,7 @@ import pytest
 
 from providers import (
     build_chat_url, build_embedding_url, build_sdk_base,
-    get_provider_api, reasoning_off,
+    get_provider_api, is_ollama, provider_family, reasoning_off,
 )
 
 OLLAMA = "http://10.0.0.30:11434"
@@ -58,3 +58,17 @@ def test_formato_de_api():
         api = get_provider_api(p)
         assert api["embed_input_field"] == "input"
         assert api["embed_nested"] is True
+
+
+def test_familia_dos_providers():
+    assert provider_family("ollama-remote") == "ollama"
+    assert provider_family("openai") == provider_family("gemini") == "openai"
+    assert provider_family("ollama") == "ollama"       # nome genérico ollama*
+    assert provider_family("qualquer-coisa") == "openai"
+    assert is_ollama("ollama-remote") and not is_ollama("gemini")
+
+
+def test_default_consistente_entre_url_e_formato():
+    # provider "ollama" (default de rag._embed) usa URL e campo do mesmo formato
+    assert build_embedding_url(OLLAMA, provider="ollama").endswith("/api/embeddings")
+    assert get_provider_api("ollama")["embed_input_field"] == "prompt"
