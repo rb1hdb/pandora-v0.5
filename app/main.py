@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
     if mcp_health_url:
         if not probe_url(mcp_health_url, timeout=5):
             log.error("[Pandora] ✗ MCP não está UP em %s", mcp_health_url)
-            log.error("[Pandora]   Inicie o MCP Server: cd 'mcp-server' && source ../.venv/bin/activate && python3 server.py")
+            log.error("[Pandora]   Reinicie o container: docker compose restart")
             sys.exit(1)
 
     try:

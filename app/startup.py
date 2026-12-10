@@ -51,7 +51,7 @@ def preflight() -> int:
 
     # Validação de defesas (JSONs externos)
     # Com bind mount ./:/app, as defesas estão em /app/app/config-defenses/
-    # (caminho relativo ao BASE_DIR). Sem bind mount (venv), BASE_DIR
+    # (caminho relativo ao BASE_DIR). Sem bind mount, BASE_DIR
     # aponta para o app/ local, mesmo resultado.
     defenses_dir = BASE_DIR / "config-defenses"
     required = ["d1-injection.json", "d1-delimiters.json", "d1-secrets.json",

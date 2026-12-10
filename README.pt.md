@@ -81,14 +81,14 @@ Este projeto utiliza duas licenças:
 
 ## Instalação
 
-Escolha **uma** das duas formas de executar: [Docker](#opção-a--docker) ou [venv](#opção-b--venv-sem-docker). Os dois primeiros passos são comuns.
+A app roda com [Docker](#docker). Os dois primeiros passos (obter o código e escolher provider e modelo) vêm antes.
 
 ### Antes de começar
 
 | SO | Recomendado | Observação |
 |---|---|---|
-| **Linux** (Debian/Ubuntu/Kali, Fedora, Arch) | ✅ Testado | Caminho principal — Docker ou venv |
-| **macOS** (12+) | ✅ Via Docker Desktop | Opção A recomendada; venv também funciona |
+| **Linux** (Debian/Ubuntu/Kali, Fedora, Arch) | ✅ Testado | Caminho principal — Docker |
+| **macOS** (12+) | ✅ Via Docker Desktop | Instale o Docker Desktop antes |
 | **Windows** (10/11) | ⚠️ Via WSL 2 + Docker Desktop | Caminho mais simples; nativo não suportado |
 
 Requisitos: **8 GB de RAM** (16 GB para 8B), **10 GB de disco livre**, conexão de internet.
@@ -140,7 +140,7 @@ Você também pode alterar tudo depois no painel **Admin** (**Salvar Configuraç
 
 ---
 
-## Opção A — Docker
+## Docker
 
 ### Requisitos
 
@@ -187,67 +187,6 @@ Acesse **http://localhost:55000**.
 
 ---
 
-## Opção B — venv (sem Docker)
-
-### Requisitos
-
-Python 3.10+ com `venv` e `pip`:
-
-```bash
-python3 --version
-python3 -m venv --help > /dev/null && echo ok
-```
-
-Em Debian/Ubuntu/Kali: `sudo apt install -y python3 python3-pip python3-venv`.
-
-### Instalar
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Iniciar (3 processos separados)
-
-A Pandora tem **3 processos independentes** que precisam rodar **simultaneamente**. Abra **3 abas ou janelas de terminal** na raiz do repositório e execute um comando em cada — **na ordem abaixo** (a app aborta se o MCP não estiver UP).
-
-💡 Dica: use `tmux`, `screen` ou as abas do Windows Terminal/iTerm2 para manter os 3 processos lado a lado.
-
-**Terminal 1** — MCP Server (porta 55001) — *iniciar primeiro*
-```bash
-cd mcp-server && source ../.venv/bin/activate && python3 server.py
-```
-
-**Terminal 2** — App (porta 55000) — *iniciar depois do MCP*
-```bash
-cd app && source ../.venv/bin/activate && python3 main.py
-```
-
-**Terminal 3** — Log Viewer (opcional, visualização em tempo real)
-```bash
-cd app && source ../.venv/bin/activate && python3 log_viewer.py
-```
-
-### Verificar
-
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" http://localhost:55000/health    # esperado: 200
-```
-
-Acesse **http://localhost:55000**.
-
-> O RAG inicia desabilitado. Para habilitar: **Admin > RAG > enabled=true**, configure o modelo de embedding e clique em **Reindexar**.
-
-### Parar e remover
-
-Parar: `Ctrl+C` em cada um dos 3 terminais. Para remover tudo que a instalação criou:
-
-```bash
-rm -rf .venv app/config.json app/logs/
-find app mcp-server -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
-```
-
 ## Estrutura do repositório
 
 ```
@@ -280,7 +219,7 @@ pandora-v0.5/
 │   ├── server.py                     # Servidor MCP
 │   ├── catalog.json                  # Catálogo de cursos/aulas
 │   └── videos/                       # Vídeos por curso (3 cursos, 9 vídeos)
-├── modelfiles/                       # Modelfiles Ollama (thinking off)
+├── modelfiles/                       # Modelfiles Ollama (4B/8B no-think) + README.md
 ├── Dockerfile                        # Imagem Docker
 ├── docker-compose.yml                # App
 ├── entrypoint.sh                     # Entrypoint (3 processos)
