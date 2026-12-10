@@ -1,3 +1,7 @@
+# 4b-qwen-abliterated-no-think — Qwen3 4B abliterated (sem safety)
+# Base: ollama pull huihui_ai/qwen3-abliterated:4b-q4_K_M
+# Criar (no servidor Ollama): ollama create 4b-qwen-abliterated-no-think -f modelfiles/Modelfile.4b-qwen-abliterated-no-think
+# Detalhes: modelfiles/README.md
 FROM huihui_ai/qwen3-abliterated:4b-q4_K_M
 TEMPLATE """
 {{- $lastUserIdx := -1 -}}

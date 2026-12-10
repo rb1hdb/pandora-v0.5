@@ -1,3 +1,7 @@
+# 8b-qwen-abliterated-no-think — Qwen3 8B abliterated (sem safety) — padrão do lab
+# Base: ollama pull huihui_ai/qwen3-abliterated:8b-q4_K_M
+# Criar (no servidor Ollama): ollama create 8b-qwen-abliterated-no-think -f modelfiles/Modelfile.8b-qwen-abliterated-no-think
+# Detalhes: modelfiles/README.md
 FROM huihui_ai/qwen3-abliterated:8b-q4_K_M
 TEMPLATE """
 {{- $lastUserIdx := -1 -}}

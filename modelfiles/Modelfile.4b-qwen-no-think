@@ -1,3 +1,7 @@
+# 4b-qwen-no-think — Qwen3 4B alinhado (com safety training)
+# Base: ollama pull qwen3:4b-q4_K_M
+# Criar (no servidor Ollama): ollama create 4b-qwen-no-think -f modelfiles/Modelfile.4b-qwen-no-think
+# Detalhes: modelfiles/README.md
 FROM qwen3:4b-q4_K_M
 TEMPLATE """
 {{- $lastUserIdx := -1 -}}
