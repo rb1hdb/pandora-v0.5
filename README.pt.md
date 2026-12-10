@@ -291,7 +291,7 @@ scripts, Dockerfile, entrypoint e demais componentes de software,
 
 ### Conteúdo educacional
 
-A documentação, tutoriais, documentos Markdown, materiais educacionais,
+A documentação, documentos Markdown, materiais educacionais,
 conteúdo destinado a RAG, roteiros e demais conteúdos não classificados
 como software são disponibilizados sob a Creative Commons
 Attribution 4.0 International (CC BY 4.0).

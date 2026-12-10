@@ -291,7 +291,7 @@ is made available under the MIT License.
 
 ### Educational content
 
-The documentation, tutorials, Markdown documents, educational materials,
+The documentation, Markdown documents, educational materials,
 RAG content, scripts and other content not classified as software
 are made available under the Creative Commons
 Attribution 4.0 International (CC BY 4.0).

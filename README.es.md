@@ -291,7 +291,7 @@ se pone a disposición bajo la MIT License.
 
 ### Contenido educativo
 
-La documentación, tutoriales, documentos Markdown, materiales educativos,
+La documentación, documentos Markdown, materiales educativos,
 contenido destinado a RAG, guiones y demás contenidos no clasificados
 como software se ponen a disposición bajo la Creative Commons
 Attribution 4.0 International (CC BY 4.0).
