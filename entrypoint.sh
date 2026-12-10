@@ -3,6 +3,13 @@ set -e
 
 mkdir -p /app/app/logs
 
+# Semeia config.json na primeira execução (gitignored, não vem no clone).
+# Para trocar de provider: cp app/providers/config.json.<perfil>.json app/config.json
+if [ ! -f /app/app/config.json ]; then
+    cp /app/app/config.default.json /app/app/config.json
+    echo "→ config.json criado a partir de config.default.json"
+fi
+
 # Start MCP server in background
 python3 /app/mcp-server/server.py &
 
