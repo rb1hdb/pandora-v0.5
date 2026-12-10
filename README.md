@@ -253,7 +253,11 @@ find app mcp-server -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
 ```
 pandora-v0.5/
 ├── app/                              # FastAPI application (:55000)
-│   ├── main.py                       # Routes and startup
+│   ├── main.py                       # FastAPI app (lifespan, routers, error handler)
+│   ├── startup.py                    # Preflight, health check and banner
+│   ├── config.py                     # load/save of the active config.json
+│   ├── catalog.py                    # Published courses catalog
+│   ├── routes/                       # pages.py, api.py, admin.py
 │   ├── llm_wrapper.py                # Chat pipeline (LLM + RAG + defenses)
 │   ├── defenses.py                   # Defenses D1–D6 (toggles)
 │   ├── rag.py                        # RAG with in-memory embeddings
