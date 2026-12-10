@@ -29,7 +29,7 @@
   },
   "llm": {
     "provider": "ollama-remote",
-    "model": "0.6b-qwen-no-think",
+    "model": "4b-qwen-abliterated-no-think:latest",
     "base_url": "http://10.0.0.30:11434",
     "api_key": "no-key",
     "temperature": 0,
@@ -38,7 +38,7 @@
   },
   "judge": {
     "provider": "ollama-remote",
-    "model": "4b-qwen-no-think",
+    "model": "4b-qwen-abliterated-no-think:latest",
     "base_url": "http://10.0.0.30:11434",
     "api_key": "no-key",
     "temperature": 0,

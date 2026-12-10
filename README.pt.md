@@ -91,7 +91,7 @@ Escolha **uma** das duas formas de executar: [Docker](#opção-a--docker) ou [ve
 | **macOS** (12+) | ✅ Via Docker Desktop | Opção A recomendada; venv também funciona |
 | **Windows** (10/11) | ⚠️ Via WSL 2 + Docker Desktop | Caminho mais simples; nativo não suportado |
 
-Requisitos: **8 GB de RAM** (16 GB para 8B/14B), **10 GB de disco livre**, conexão de internet.
+Requisitos: **8 GB de RAM** (16 GB para 8B), **10 GB de disco livre**, conexão de internet.
 
 ### 1. Obter o código
 
@@ -109,7 +109,6 @@ A app só inicia com uma configuração ativa em `app/config.json`. Escolha um p
 | Provider | Perfil | Requisitos |
 |----------|--------|------------|
 | Ollama remoto | `config.json.ollama-remote.<modelo>.json` | Servidor Ollama acessível pela rede (padrão `http://10.0.0.30:11434`) |
-| Ollama local | `config.json.ollama-local.<modelo>.json` | Ollama nesta máquina (`localhost:11434`) — **somente venv** |
 | Google Gemini | `config.json.gemini-3.5-flash-lite.json` | API key do Gemini |
 | OpenAI | `config.json.gpt-4o-mini.json` | API key da OpenAI |
 
@@ -117,8 +116,8 @@ Para Ollama, os modelos disponíveis são:
 
 | Variante | Modelos |
 |---|---|
-| **Alinhado** (com safety training) | `0.6b-qwen-no-think`, `1.7b-qwen-no-think`, `4b-qwen-no-think`, `8b-qwen-no-think`, `14b-qwen-no-think` |
-| **Abliterated** (safety removida — use apenas em lab) | `0.6b-qwen-abliterated-no-think`, `1.7b-qwen-abliterated-no-think`, `4b-qwen-abliterated-no-think`, `8b-qwen-abliterated-no-think`, `14b-qwen-abliterated-no-think` |
+| **Alinhado** (com safety training) | `4b-qwen-no-think`, `8b-qwen-no-think` |
+| **Abliterated** (safety removida — use apenas em lab) | `4b-qwen-abliterated-no-think`, `8b-qwen-abliterated-no-think` |
 
 ⚠️ **Abliterated** = modelo sem filtro de segurança, usado no workshop de pentest. **Use apenas em ambiente isolado** (localhost ou rede controlada).
 
@@ -134,7 +133,7 @@ cp app/providers/config.json.ollama-remote.8b-qwen-abliterated-no-think.json app
 
 Depois ajuste o perfil, se necessário:
 
-- **Ollama (remoto ou local):** o servidor precisa estar no ar e já ter os modelos citados no perfil (campos `model`). Se o seu servidor não é `10.0.0.30`, edite o `base_url` em `app/config.json` (seções LLM, Judge e RAG Embedding). Os Modelfiles para criar os modelos `*-qwen-no-think` estão em `modelfiles/`.
+- **Ollama (remoto):** o servidor precisa estar no ar e já ter os modelos citados no perfil (campos `model`). Se o seu servidor não é `10.0.0.30`, edite o `base_url` em `app/config.json` (seções LLM, Judge e RAG Embedding). Os Modelfiles para criar os modelos `*-qwen-no-think` estão em `modelfiles/`.
 - **Gemini / OpenAI:** substitua o placeholder do `api_key` (`YOUR_GEMINI_API_KEY` / `SUA_OPENAI_API_KEY`) pela sua chave em `app/config.json`.
 
 Você também pode alterar tudo depois no painel **Admin** (**Salvar Configuração** para aplicar). Se `app/config.json` não existir, a app aborta na inicialização e lista os perfis disponíveis.
@@ -142,8 +141,6 @@ Você também pode alterar tudo depois no painel **Admin** (**Salvar Configuraç
 ---
 
 ## Opção A — Docker
-
-> O Docker usa os perfis **remoto** e **cloud**. O perfil `ollama-local` não funciona dentro do container (`localhost` é o próprio container) — para ele use [venv](#opção-b--venv-sem-docker).
 
 ### Requisitos
 

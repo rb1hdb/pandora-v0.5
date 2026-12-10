@@ -15,9 +15,7 @@ _OLLAMA = {
 }
 
 PROVIDERS: dict[str, dict] = {
-    "ollama-local":       _OLLAMA,
     "ollama-remote":      _OLLAMA,
-    "ollama-on-notebook": _OLLAMA,
     "openai":             _OPENAI_COMPAT,
     "gemini":             _OPENAI_COMPAT,
 }
